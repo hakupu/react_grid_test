@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import { select } from './select'
 
 function App() {
   const [rows, setRows] = useState(5)
@@ -7,6 +8,7 @@ function App() {
   const [grid, setGrid] = useState(() => 
     Array(5).fill(null).map(() => Array(5).fill(''))
   )
+  const [textField, setTextField] = useState('')
 
   const handleCreateGrid = () => {
     if (rows > 0 && cols > 0 && rows <= 50 && cols <= 50) {
@@ -19,10 +21,14 @@ function App() {
 
   const handleCellChange = (rowIndex, colIndex, value) => {
     // Only allow numbers or empty string
-    if (value === '' || /^\d+$/.test(value)) {
+    if (value === '' || (/^\d+$/.test(value) && value <= 9)) {
       const newGrid = grid.map(row => [...row])
       newGrid[rowIndex][colIndex] = value
       setGrid(newGrid)
+      // Update text field with row and column number (1-based for user display)
+      setTextField(`Row: ${rowIndex + 1}, Column: ${colIndex + 1}`)
+      // Call select function with 1-based row and column numbers
+      select(rowIndex + 1, colIndex + 1, value)
     }
   }
 
@@ -69,7 +75,7 @@ function App() {
           <div 
             className="grid" 
             style={{ 
-              gridTemplateColumns: `repeat(${grid[0]?.length || cols}, 1fr)` 
+              gridTemplateColumns: `repeat(${grid[0]?.length || cols}, 100px)` 
             }}
           >
             {grid.map((row, rowIndex) =>
@@ -77,7 +83,7 @@ function App() {
                 <input
                   key={`${rowIndex}-${colIndex}`}
                   type="text"
-                  className="grid-cell"
+                  className={`grid-cell ${rowIndex === 0 ? 'first-row' : ''}`}
                   value={cell}
                   onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
                   onFocus={handleCellFocus}
@@ -86,6 +92,18 @@ function App() {
               ))
             )}
           </div>
+        </div>
+
+        <div className="text-field-container">
+          <label htmlFor="textField">Text Field:</label>
+          <input
+            id="textField"
+            type="text"
+            className="text-field"
+            value={textField}
+            onChange={(e) => setTextField(e.target.value)}
+            placeholder="Enter text here..."
+          />
         </div>
       </div>
     </div>

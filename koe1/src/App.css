@@ -80,6 +80,41 @@ h1 {
 .grid-container {
   overflow-x: auto;
   margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.text-field-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 30px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.text-field-container label {
+  font-weight: 600;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.text-field {
+  padding: 12px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 1rem;
+  width: 100%;
+  transition: border-color 0.3s;
+}
+
+.text-field:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.text-field::placeholder {
+  color: #bbb;
 }
 
 .grid {
@@ -122,6 +157,10 @@ h1 {
   font-size: 0.9rem;
 }
 
+.grid-cell.first-row {
+  border-bottom: 2px solid #333;
+}
+
 @media (max-width: 768px) {
   .grid-cell {
     width: 50px;
@@ -144,6 +183,11 @@ h1 {
   
   .create-button {
     width: 100%;
+  }
+  
+  .text-field-container {
+    margin-left: 0;
+    margin-right: 0;
   }
 }
 
