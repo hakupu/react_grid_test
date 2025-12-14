@@ -14,15 +14,14 @@ export class DivisionState {
 }
 
 export class RowState {
-  constructor(multiplier, numNums, multiResult, numEmpty, numbers) {
+  constructor(multiplier, numNums, multiResult, numbers) {
     this.multiplier = multiplier;
     this.multiplierSet = false;
     this.numNums = numNums;
     this.multiResult = multiResult;
     this.multiResultFilled = multiResult.map(() => false);
-    this.numEmpty = numEmpty;
     this.numbers = numbers;
-    this.filledCells = numbers.map(() => false); //new Array(numbers.length).fill(false);
+    this.differenceCellsFilled = numbers.map(() => false);
   }
 
   multiResSkip() {
@@ -35,7 +34,6 @@ export class RowState {
 }
 
 let problem = null;
-// let multiplier = null;
 let state = null;
 let rowState = null;
 
@@ -56,12 +54,6 @@ export function select(row, column, num) {
   }
 
   if (rowState === null) {
-    // const res = getNextChange();
-    // const multiplier = res[0];
-    // const multiResultArray = res[1];
-    // const numEmpty = res[2];
-    // const rowOfNumbers = res[3];
-    // rowState = new RowState(multiplier, numEmpty, rowOfNumbers);
     rowState = getNextChange();
     console.log("New row state initialized:", rowState);
   }
@@ -69,11 +61,7 @@ export function select(row, column, num) {
   if (!rowState.multiplierSet) {
     console.log("Current multiplier to fill in: ", rowState.multiplier);
     const multiplierColumn =
-      problem.divisorLength +
-      state.dividendIdx +
-      rowState.numEmpty +
-      rowState.numbers.length -
-      1;
+      problem.divisorLength + state.dividendIdx + rowState.numNums - 1;
     if (row != 0 || column != multiplierColumn) {
       console.log(
         `Multiplier must be entered at row 0, column ${multiplierColumn}.`
@@ -92,7 +80,7 @@ export function select(row, column, num) {
   }
 
   /*
-   * Check multiplication result row
+   * Check multiplication result row (may have skipped numbers)
    */
   if (!rowState.multiResultFilled.every((filled) => filled)) {
     console.log(
@@ -108,90 +96,86 @@ export function select(row, column, num) {
       );
       return false;
     }
-    const multiRowStartIdx =
+    const multiColStartIdx =
       problem.divisorLength + state.dividendIdx + rowState.multiResSkip();
-    const multiRowEndIdx =
+    const multiColEndIdx =
       problem.divisorLength + state.dividendIdx + rowState.numNums - 1;
     const isOnMultiColumn =
-      column >= multiRowStartIdx && column <= multiRowEndIdx;
+      column >= multiColStartIdx && column <= multiColEndIdx;
     if (!isOnMultiColumn) {
       console.log(
-        "Not on the current multiplication result index columns ",
-        multiRowStartIdx,
+        "Not on the current non-zero multiplication result columns ",
+        multiColStartIdx,
         " to ",
-        multiRowEndIdx
+        multiColEndIdx
       );
       return false;
     }
-    const expectedMultiValue = rowState.multiResult[column - multiRowStartIdx];
+    const expectedMultiValue = rowState.multiResult[column - multiColStartIdx];
     console.log(
-      `Expected multiplication result at Row ${row}, Column ${column} is ${expectedMultiValue}`
+      `Expected multiplication result at (${row}, ${column}) is ${expectedMultiValue}`
     );
     if (num !== expectedMultiValue) {
       console.log("Incorrect multiplication result value entered.");
       return false;
     }
-    rowState.multiResultFilled[column - multiRowStartIdx] = true;
+    rowState.multiResultFilled[column - multiColStartIdx] = true;
     console.log(
-      "Updated multiplication result row state:",
+      "Updated multiplication result filled state:",
       rowState.multiResultFilled
     );
     return true;
   }
 
   /*
-   * Check difference row (may have zero skipped numbers)
+   * Check difference row (may have skipped numbers)
    */
-  const iRow = 2 + 2 * state.step + 1;
-  const isOnRow = row === iRow;
-  if (!isOnRow) {
-    console.log("Not on the current step row " + iRow + ".");
+  const iDiffRow = 2 + 2 * state.step + 1;
+  const isOnDiffRow = row === iDiffRow;
+  if (!isOnDiffRow) {
+    console.log("Not on the current difference row " + iDiffRow + ".");
     return false;
   }
 
-  const rowFillStartIdx =
-    problem.divisorLength + state.dividendIdx + rowState.numEmpty;
-  const rowFillEndIdx =
+  const diffStartIdx =
+    problem.divisorLength + state.dividendIdx + rowState.differenceSkip();
+  const diffEndIdx =
     problem.divisorLength + state.dividendIdx + rowState.numNums - 1;
-  const isOnColumn = column >= rowFillStartIdx && column <= rowFillEndIdx;
-  if (!isOnColumn) {
+  const isOnDiffColumn = column >= diffStartIdx && column <= diffEndIdx;
+  if (!isOnDiffColumn) {
     console.log(
-      "Not on the current index columns ",
-      rowFillStartIdx,
+      "Not on the current non-zero difference columns ",
+      diffStartIdx,
       " to ",
-      rowFillEndIdx
+      diffEndIdx
     );
     return false;
   }
 
-  const expectedValue = rowState.numbers[column - rowFillStartIdx];
-  console.log(
-    `Expected value at Row ${row}, Column ${column} is ${expectedValue}`
-  );
+  const expectedValue = rowState.numbers[column - diffStartIdx];
+  console.log(`Expected value at (${row}, ${column}) is ${expectedValue}`);
   if (num !== expectedValue) {
     console.log("Incorrect value entered.");
     return false;
   }
 
-  rowState.filledCells[column - rowFillStartIdx] = true;
-  console.log("Updated row state cells:", rowState.cells);
-  const allFilled = rowState.filledCells.every((filled) => filled);
+  rowState.differenceCellsFilled[column - diffStartIdx] = true;
+  console.log(
+    "Updated difference filled state:",
+    rowState.differenceCellsFilled
+  );
+  const allFilled = rowState.differenceCellsFilled.every((filled) => filled);
   if (allFilled) {
     console.log(
-      "All cells in the current row filled correctly. Advancing step."
+      "All cells in the current difference row filled correctly. Advancing step."
     );
     state.step += 1;
     state.dividendIdx += rowState.numbers.length;
     rowState = null; // Reset for next step
   }
 
-  // //console.log("Primitive > 6:", value > 6);
-  // //console.log("Primitive <= 6:", value <= 6);
-  // if (num > 6) {
-  //   return false;
-  // }
-  console.log("Valid value entered.");
-  return true; // Valid value
+  console.log("Correct value entered.");
+  return true; // Correct value
 }
 
 function getNextChange() {
@@ -218,19 +202,7 @@ function getNextChange() {
     `Next change: i=${i}, dividentPart=${dividentPart}, multiplier=${multiplier}, multiResult=${multiResult}, difference=${difference}`
   );
 
-  return new RowState(
-    multiplier,
-    i,
-    multiResultArray,
-    i - differenceArray.length,
-    differenceArray
-  );
-  // return [
-  //   multiplier,
-  //   multiResultArray,
-  //   i - differenceArray.length,
-  //   differenceArray,
-  // ];
+  return new RowState(multiplier, i, multiResultArray, differenceArray);
 }
 
 /**
