@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import { select } from "./select";
+import { select, reset } from "./select";
 
 function App() {
   const [rows, setRows] = useState(5);
@@ -34,10 +34,13 @@ function App() {
         newGrid[rowIndex][colIndex] = value;
         setGrid(newGrid);
         // Update text field with row and column number (1-based for user display)
-        setTextField(`Row: ${rowIndex + 1}, Column: ${colIndex + 1}`);
+        setTextField(`Row: ${rowIndex}, Column: ${colIndex}`);
+
         // Call select function with 1-based row and column numbers and handle its return
-        const selectResult = select(rowIndex + 1, colIndex + 1, num);
+        console.log("Calling select with:", rowIndex, colIndex, num);
+        const selectResult = select(rowIndex, colIndex, num);
         const keyId = `${rowIndex}-${colIndex}`;
+
         if (selectResult === false) {
           // Mark cell invalid and remove the mark after the animation
           console.log("Set invalid cell:", keyId);
@@ -59,10 +62,30 @@ function App() {
     e.target.select();
   };
 
+  const handleReset = () => {
+    // Call reset in select.js with no args (uses defaults)
+    reset(8, 120);
+    setTextField("Division state reset");
+  };
+
   return (
     <div className="app">
       <div className="container">
-        <h1>Grid Number App</h1>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+          }}
+        >
+          <h1 style={{ margin: 0 }}>Grid Number App</h1>
+          <div>
+            <button onClick={handleReset} className="create-button">
+              Reset Division State
+            </button>
+          </div>
+        </div>
 
         <div className="controls">
           <div className="input-group">
