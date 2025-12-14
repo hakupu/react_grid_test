@@ -1,46 +1,69 @@
-import { useState } from 'react'
-import './App.css'
-import { select } from './select'
+import { useState } from "react";
+import "./App.css";
+import { select } from "./select";
 
 function App() {
-  const [rows, setRows] = useState(5)
-  const [cols, setCols] = useState(5)
-  const [grid, setGrid] = useState(() => 
-    Array(5).fill(null).map(() => Array(5).fill(''))
-  )
-  const [textField, setTextField] = useState('')
+  const [rows, setRows] = useState(5);
+  const [cols, setCols] = useState(5);
+  const [grid, setGrid] = useState(() =>
+    Array(5)
+      .fill(null)
+      .map(() => Array(5).fill(""))
+  );
+  const [textField, setTextField] = useState("");
+  const [invalidCells, setInvalidCells] = useState({});
 
   const handleCreateGrid = () => {
     if (rows > 0 && cols > 0 && rows <= 50 && cols <= 50) {
-      const newGrid = Array(rows).fill(null).map(() => Array(cols).fill(''))
-      setGrid(newGrid)
+      const newGrid = Array(rows)
+        .fill(null)
+        .map(() => Array(cols).fill(""));
+      setGrid(newGrid);
     } else {
-      alert('Please enter valid dimensions (1-50)')
+      alert("Please enter valid dimensions (1-50)");
     }
-  }
+  };
 
   const handleCellChange = (rowIndex, colIndex, value) => {
-    // Only allow numbers or empty string
-    if (value === '' || (/^\d+$/.test(value) && value <= 9)) {
-      const newGrid = grid.map(row => [...row])
-      newGrid[rowIndex][colIndex] = value
-      setGrid(newGrid)
-      // Update text field with row and column number (1-based for user display)
-      setTextField(`Row: ${rowIndex + 1}, Column: ${colIndex + 1}`)
-      // Call select function with 1-based row and column numbers
-      select(rowIndex + 1, colIndex + 1, value)
+    // Only allow numbers 0-9
+    const isNumber = /^\d+$/.test(value);
+    if (isNumber) {
+      const num = parseInt(value);
+      if (num <= 9) {
+        const newGrid = grid.map((row) => [...row]);
+        newGrid[rowIndex][colIndex] = value;
+        setGrid(newGrid);
+        // Update text field with row and column number (1-based for user display)
+        setTextField(`Row: ${rowIndex + 1}, Column: ${colIndex + 1}`);
+        // Call select function with 1-based row and column numbers and handle its return
+        const selectResult = select(rowIndex + 1, colIndex + 1, num);
+        const keyId = `${rowIndex}-${colIndex}`;
+        if (selectResult === false) {
+          // Mark cell invalid and remove the mark after the animation
+          console.log("Set invalid cell:", keyId);
+          setInvalidCells((prev) => ({ ...prev, [keyId]: true }));
+          setTimeout(() => {
+            setInvalidCells((prev) => {
+              const next = { ...prev };
+              delete next[keyId];
+              return next;
+            });
+            newGrid[rowIndex][colIndex] = "";
+          }, 900);
+        }
+      }
     }
-  }
+  };
 
   const handleCellFocus = (e) => {
-    e.target.select()
-  }
+    e.target.select();
+  };
 
   return (
     <div className="app">
       <div className="container">
         <h1>Grid Number App</h1>
-        
+
         <div className="controls">
           <div className="input-group">
             <label htmlFor="rows">Rows:</label>
@@ -53,7 +76,7 @@ function App() {
               onChange={(e) => setRows(parseInt(e.target.value) || 1)}
             />
           </div>
-          
+
           <div className="input-group">
             <label htmlFor="cols">Columns:</label>
             <input
@@ -65,31 +88,38 @@ function App() {
               onChange={(e) => setCols(parseInt(e.target.value) || 1)}
             />
           </div>
-          
+
           <button onClick={handleCreateGrid} className="create-button">
             Create Grid
           </button>
         </div>
 
         <div className="grid-container">
-          <div 
-            className="grid" 
-            style={{ 
-              gridTemplateColumns: `repeat(${grid[0]?.length || cols}, 100px)` 
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: `repeat(${grid[0]?.length || cols}, 100px)`,
             }}
           >
             {grid.map((row, rowIndex) =>
-              row.map((cell, colIndex) => (
-                <input
-                  key={`${rowIndex}-${colIndex}`}
-                  type="text"
-                  className={`grid-cell ${rowIndex === 0 ? 'first-row' : ''}`}
-                  value={cell}
-                  onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
-                  onFocus={handleCellFocus}
-                  placeholder="0"
-                />
-              ))
+              row.map((cell, colIndex) => {
+                const keyId = `${rowIndex}-${colIndex}`;
+                return (
+                  <input
+                    key={`${rowIndex}-${colIndex}`}
+                    type="text"
+                    className={`grid-cell ${
+                      rowIndex === 0 ? "first-row" : ""
+                    } ${invalidCells[keyId] ? "flash-red" : ""}`}
+                    value={cell}
+                    onChange={(e) =>
+                      handleCellChange(rowIndex, colIndex, e.target.value)
+                    }
+                    onFocus={handleCellFocus}
+                    placeholder="0"
+                  />
+                );
+              })
             )}
           </div>
         </div>
@@ -107,8 +137,7 @@ function App() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default App
-
+export default App;
