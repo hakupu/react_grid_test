@@ -14,7 +14,9 @@ export class DivisionState {
 }
 
 export class RowState {
-  constructor(multiplier, numNums, multiResult, numbers) {
+  constructor(droppedNums, multiplier, numNums, multiResult, numbers) {
+    this.droppedNums = droppedNums;
+    this.droppedNumsFilled = droppedNums.map(() => false);
     this.multiplier = multiplier;
     this.multiplierSet = false;
     this.numNums = numNums;
@@ -36,6 +38,7 @@ export class RowState {
 let problem = null;
 let state = null;
 let rowState = null;
+let leftoverNumbers = [];
 
 export function reset(divisor, divident) {
   const dividendArray = digitsFromInt(divident);
@@ -56,6 +59,46 @@ export function select(row, column, num) {
   if (rowState === null) {
     rowState = getNextChange();
     console.log("New row state initialized:", rowState);
+  }
+
+  if (!rowState.droppedNumsFilled.every((filled) => filled)) {
+    console.log("Current dropped numbers to fill in: ", rowState.droppedNums);
+    const isOnDroppedRow = row === 3 * state.step;
+    if (!isOnDroppedRow) {
+      console.log(
+        "Not on the current dropped numbers row " + 3 * state.step + "."
+      );
+      return false;
+    }
+    const droppedColStartIdx = problem.divisorLength + state.dividendIdx;
+    const droppedColEndIdx =
+      problem.divisorLength + state.dividendIdx + rowState.numNums - 1;
+    const isOnDroppedColumn =
+      column >= droppedColStartIdx && column <= droppedColEndIdx;
+    if (!isOnDroppedColumn) {
+      console.log(
+        "Not on the current dropped numbers columns ",
+        droppedColStartIdx,
+        " to ",
+        droppedColEndIdx
+      );
+      return false;
+    }
+    const expectedDroppedValue =
+      rowState.droppedNums[column - droppedColStartIdx];
+    console.log(
+      `Expected dropped number at (${row}, ${column}) is ${expectedDroppedValue}`
+    );
+    if (num !== expectedDroppedValue) {
+      console.log("Incorrect dropped number value entered.");
+      return false;
+    }
+    rowState.droppedNumsFilled[column - droppedColStartIdx] = true;
+    console.log(
+      "Updated dropped numbers filled state:",
+      rowState.droppedNumsFilled
+    );
+    return true;
   }
 
   if (!rowState.multiplierSet) {
@@ -170,7 +213,8 @@ export function select(row, column, num) {
       "All cells in the current difference row filled correctly. Advancing step."
     );
     state.step += 1;
-    state.dividendIdx += rowState.numbers.length;
+    state.dividendIdx += rowState.numNums;
+    leftoverNumbers = rowState.numbers;
     rowState = null; // Reset for next step
   }
 
@@ -181,15 +225,23 @@ export function select(row, column, num) {
 function getNextChange() {
   let i = 0;
   let dividentPart = 0;
+  let droppedNums = [];
   while (
     state.dividendIdx + i <= problem.dividendArray.length &&
     dividentPart < problem.divisor
   ) {
-    const digits = problem.dividendArray.slice(
+    droppedNums = problem.dividendArray.slice(
       state.dividendIdx,
       state.dividendIdx + i + 1
     );
+    const digits = leftoverNumbers.concat(droppedNums);
     dividentPart = intFromDigits(digits);
+    console.log(
+      "Current divident (part): ",
+      dividentPart,
+      " from digits ",
+      digits
+    );
     i++;
   }
   const multiplier = Math.floor(dividentPart / problem.divisor);
@@ -202,7 +254,14 @@ function getNextChange() {
     `Next change: i=${i}, dividentPart=${dividentPart}, multiplier=${multiplier}, multiResult=${multiResult}, difference=${difference}`
   );
 
-  return new RowState(multiplier, i, multiResultArray, differenceArray);
+  const droppedToUse = state.step == 0 ? [] : droppedNums;
+  return new RowState(
+    droppedToUse,
+    multiplier,
+    i,
+    multiResultArray,
+    differenceArray
+  );
 }
 
 /**
