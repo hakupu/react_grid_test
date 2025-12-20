@@ -132,14 +132,18 @@ function App() {
                     key={`${rowIndex}-${colIndex}`}
                     type="text"
                     className={`grid-cell ${
-                      rowIndex === 0 ? "first-row" : ""
+                      rowIndex === 0 && colIndex > 0 ? "first-row" : ""
+                    }${
+                      rowIndex === 1 && colIndex === 1
+                        ? "second-row-second-col"
+                        : ""
                     } ${invalidCells[keyId] ? "flash-red" : ""}`}
                     value={cell}
                     onChange={(e) =>
                       handleCellChange(rowIndex, colIndex, e.target.value)
                     }
                     onFocus={handleCellFocus}
-                    placeholder="0"
+                    placeholder=""
                   />
                 );
               })

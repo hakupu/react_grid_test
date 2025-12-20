@@ -128,7 +128,7 @@ h1 {
 }
 
 .grid-cell {
-  width: 60px;
+  min-width: 40px;
   height: 60px;
   border: none;
   background: white;
@@ -159,6 +159,10 @@ h1 {
 
 .grid-cell.first-row {
   border-bottom: 2px solid #333;
+}
+
+.grid-cell.second-row-second-col {
+  border-left: 2px solid #333;
 }
 
 /* Flash red animation for invalid input when `select` returns false */
