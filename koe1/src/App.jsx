@@ -3,21 +3,22 @@ import "./App.css";
 import { select, reset } from "./select";
 
 function App() {
-  const [rows, setRows] = useState(7);
-  const [cols, setCols] = useState(7);
+  const [topSelect, setTopSelect] = useState(1);
+  const [rangeSelect, setRangeSelect] = useState(2);
   const [grid, setGrid] = useState(() =>
-    Array(cols)
+    Array(2 + 2 * rangeSelect)
       .fill(null)
-      .map(() => Array(rows).fill(""))
+      .map(() => Array(topSelect + rangeSelect).fill(""))
   );
   const [textField, setTextField] = useState("");
   const [invalidCells, setInvalidCells] = useState({});
 
-  const handleCreateGrid = () => {
+  const handleCreateGrid = (rows, cols) => {
     if (rows > 0 && cols > 0 && rows <= 50 && cols <= 50) {
       const newGrid = Array(rows)
         .fill(null)
         .map(() => Array(cols).fill(""));
+      console.log("Creating grid with dimensions:", rows, cols);
       setGrid(newGrid);
     } else {
       alert("Please enter valid dimensions (1-50)");
@@ -87,41 +88,84 @@ function App() {
           </div>
         </div>
 
-        <div className="controls">
-          <div className="input-group">
-            <label htmlFor="rows">Rows:</label>
-            <input
-              id="rows"
-              type="number"
-              min="1"
-              max="50"
-              value={rows}
-              onChange={(e) => setRows(parseInt(e.target.value) || 1)}
-            />
-          </div>
+        {/* Dropdown row placed on its own line below the buttons/inputs */}
+        <div
+          style={{
+            marginTop: 12,
+            marginBottom: 12,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <label htmlFor="topSelect" style={{ fontWeight: 600, color: "#555" }}>
+            Choose:
+          </label>
+          <select
+            id="topSelect"
+            value={topSelect}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setTopSelect(v);
+              // keep rangeSelect within the new range by defaulting it to the base
+              setRangeSelect(v);
 
-          <div className="input-group">
-            <label htmlFor="cols">Columns:</label>
-            <input
-              id="cols"
-              type="number"
-              min="1"
-              max="50"
-              value={cols}
-              onChange={(e) => setCols(parseInt(e.target.value) || 1)}
-            />
-          </div>
-
-          <button onClick={handleCreateGrid} className="create-button">
-            Create Grid
-          </button>
+              const numRowsNeeded = 2 + 2 * (v + 1);
+              const numColsNeeded = v + v + 1;
+              console.log(
+                "Setting grid dimensions for topSelect:",
+                numRowsNeeded,
+                numColsNeeded
+              );
+              handleCreateGrid(numRowsNeeded, numColsNeeded);
+            }}
+            style={{
+              padding: "8px 10px",
+              borderRadius: 6,
+              border: "2px solid #e0e0e0",
+            }}
+          >
+            <option value={1}>1</option>
+            <option value={2}>2</option>
+          </select>
+          {/* Second dropdown: values from topSelect to topSelect+2 */}
+          <select
+            id="rangeSelect"
+            value={rangeSelect}
+            onChange={(e) => {
+              const k = Number(e.target.value);
+              setRangeSelect(k);
+              const numRowsNeeded = 2 + 2 * k;
+              const numColsNeeded = topSelect + k;
+              console.log(
+                "Setting grid dimensions with divident:",
+                numRowsNeeded,
+                numColsNeeded
+              );
+              handleCreateGrid(numRowsNeeded, numColsNeeded);
+            }}
+            style={{
+              padding: "8px 10px",
+              borderRadius: 6,
+              border: "2px solid #e0e0e0",
+            }}
+          >
+            {[1, 2, 3].map((offset) => {
+              const value = topSelect + offset;
+              return (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              );
+            })}
+          </select>
         </div>
 
         <div className="grid-container">
           <div
             className="grid"
             style={{
-              gridTemplateColumns: `repeat(${grid[0]?.length || cols}, 100px)`,
+              gridTemplateColumns: `repeat(${grid[0]?.length || 2}, 100px)`,
             }}
           >
             {grid.map((row, rowIndex) =>
@@ -132,9 +176,9 @@ function App() {
                     key={`${rowIndex}-${colIndex}`}
                     type="text"
                     className={`grid-cell ${
-                      rowIndex === 0 && colIndex > 0 ? "first-row" : ""
+                      rowIndex === 0 && colIndex >= topSelect ? "first-row" : ""
                     }${
-                      rowIndex === 1 && colIndex === 1
+                      rowIndex === 1 && colIndex == topSelect
                         ? "second-row-second-col"
                         : ""
                     } ${invalidCells[keyId] ? "flash-red" : ""}`}
