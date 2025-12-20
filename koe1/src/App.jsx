@@ -3,12 +3,12 @@ import "./App.css";
 import { select, reset } from "./select";
 
 function App() {
-  const [rows, setRows] = useState(5);
-  const [cols, setCols] = useState(5);
+  const [rows, setRows] = useState(7);
+  const [cols, setCols] = useState(7);
   const [grid, setGrid] = useState(() =>
-    Array(5)
+    Array(cols)
       .fill(null)
-      .map(() => Array(5).fill(""))
+      .map(() => Array(rows).fill(""))
   );
   const [textField, setTextField] = useState("");
   const [invalidCells, setInvalidCells] = useState({});

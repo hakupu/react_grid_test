@@ -18,12 +18,16 @@ export class RowState {
     this.droppedNums = droppedNums;
     this.droppedNumsFilled = droppedNums.map(() => false);
     this.multiplier = multiplier;
-    this.multiplierSet = false;
+    this.multiplierFilled = multiplier.map(() => false);
     this.numNums = numNums;
     this.multiResult = multiResult;
     this.multiResultFilled = multiResult.map(() => false);
     this.numbers = numbers;
     this.differenceCellsFilled = numbers.map(() => false);
+  }
+
+  multiplierSkip() {
+    return this.numNums - this.multiplier.length;
   }
 
   multiResSkip() {
@@ -61,6 +65,9 @@ export function select(row, column, num) {
     console.log("New row state initialized:", rowState);
   }
 
+  /*
+   * Check dropping number from divident (if not first step)
+   */
   if (!rowState.droppedNumsFilled.every((filled) => filled)) {
     console.log("Current dropped numbers to fill in: ", rowState.droppedNums);
     const isOnDroppedRow = row === 3 * state.step;
@@ -101,24 +108,36 @@ export function select(row, column, num) {
     return true;
   }
 
-  if (!rowState.multiplierSet) {
+  /*
+   * Check multiplier on top row
+   */
+  if (!rowState.multiplierFilled.every((filled) => filled)) {
     console.log("Current multiplier to fill in: ", rowState.multiplier);
-    const multiplierColumn =
+    if (row != 0) {
+      console.log(`Multiplier must be entered at row 0.`);
+      return false;
+    }
+    const multiplierColumnStart =
+      problem.divisorLength + state.dividendIdx + rowState.multiplierSkip();
+    const multiplierColumnEnd =
       problem.divisorLength + state.dividendIdx + rowState.numNums - 1;
-    if (row != 0 || column != multiplierColumn) {
+    if (column < multiplierColumnStart || column > multiplierColumnEnd) {
       console.log(
-        `Multiplier must be entered at row 0, column ${multiplierColumn}.`
+        `Multiplier must be entered between columns ${multiplierColumnStart} and ${multiplierColumnEnd}.`
       );
       return false;
     }
-    if (num !== rowState.multiplier) {
-      console.log(
-        `Incorrect multiplier entered. Expected: ${rowState.multiplier}, Received: ${num}`
-      );
+    const expectedMultiplierValue =
+      rowState.multiplier[column - multiplierColumnStart];
+    console.log(
+      `Expected multiplier at (${row}, ${column}) is ${expectedMultiplierValue}`
+    );
+    if (num !== expectedMultiplierValue) {
+      console.log("Incorrect multiplier value entered.");
       return false;
     }
-    rowState.multiplierSet = true;
-    console.log("Correct multiplier entered.");
+    rowState.multiplierFilled[column - multiplierColumnStart] = true;
+    console.log("Updated multiplier filled state:", rowState.multiplierFilled);
     return true;
   }
 
@@ -245,6 +264,16 @@ function getNextChange() {
     i++;
   }
   const multiplier = Math.floor(dividentPart / problem.divisor);
+  const multplierShortArray = digitsFromInt(multiplier);
+  const trailingZeros =
+    state.step == 0 ? [] : Array(i - multplierShortArray.length).fill(0);
+  console.log(
+    "Multiplier digits: ",
+    multplierShortArray,
+    " with trailing zeros: ",
+    trailingZeros
+  );
+  const multiplierArray = trailingZeros.concat(multplierShortArray);
   const multiResult = multiplier * problem.divisor;
   const multiResultArray = digitsFromInt(multiResult);
   const difference = dividentPart - multiResult;
@@ -257,7 +286,7 @@ function getNextChange() {
   const droppedToUse = state.step == 0 ? [] : droppedNums;
   return new RowState(
     droppedToUse,
-    multiplier,
+    multiplierArray,
     i,
     multiResultArray,
     differenceArray
