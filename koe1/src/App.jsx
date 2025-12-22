@@ -160,7 +160,7 @@ function App() {
               const v = Number(e.target.value);
               setDivisorSelect(v);
               // keep rangeSelect within the new range by defaulting it to the base
-              setDividentSelect(v);
+              setDividentSelect(v + 1);
 
               // const numRowsNeeded = 2 + 2 * (v + 1);
               // const numColsNeeded = v + v + 1;
