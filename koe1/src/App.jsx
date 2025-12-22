@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import { select, reset } from "./select";
+import { select, reset, digitsFromInt } from "./select";
 
 function App() {
   const [topSelect, setTopSelect] = useState(1);
@@ -64,9 +64,23 @@ function App() {
   };
 
   const handleReset = () => {
-    // Call reset in select.js with no args (uses defaults)
-    reset(8, 120);
-    setTextField("Division state reset");
+    let divisor = 8;
+    const divisorArray = digitsFromInt(divisor);
+    let divident = 120;
+    const dividendArray = digitsFromInt(divident);
+    addNumbersToGrid(divisorArray.concat(dividendArray), 1, 0);
+    reset(divisor, divident);
+  };
+
+  const addNumbersToGrid = (numberArray, row, col) => {
+    console.log("Adding numbers to grid at:", row, col, numberArray);
+    const newGrid = grid.map((r) => [...r]);
+    for (let i = 0; i < numberArray.length; i++) {
+      if (row < newGrid.length && col + i < newGrid[0].length) {
+        newGrid[row][col + i] = numberArray[i];
+      }
+    }
+    setGrid(newGrid);
   };
 
   return (
