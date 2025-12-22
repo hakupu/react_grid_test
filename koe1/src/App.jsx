@@ -12,17 +12,20 @@ function App() {
   );
   const [textField, setTextField] = useState("");
   const [invalidCells, setInvalidCells] = useState({});
+  const [numCorrect, setNumCorrect] = useState(0);
+  const [numWrong, setNumWrong] = useState(0);
 
-  const handleCreateGrid = (rows, cols) => {
+  const createGrid = (rows, cols) => {
     if (rows > 0 && cols > 0 && rows <= 50 && cols <= 50) {
       const newGrid = Array(rows)
         .fill(null)
         .map(() => Array(cols).fill(""));
       console.log("Creating grid with dimensions:", rows, cols);
-      setGrid(newGrid);
+      return newGrid;
     } else {
       alert("Please enter valid dimensions (1-50)");
     }
+    return [[]];
   };
 
   const handleCellChange = (rowIndex, colIndex, value) => {
@@ -37,12 +40,15 @@ function App() {
         // Update text field with row and column number (1-based for user display)
         setTextField(`Row: ${rowIndex}, Column: ${colIndex}`);
 
-        // Call select function with 1-based row and column numbers and handle its return
         console.log("Calling select with:", rowIndex, colIndex, num);
         const selectResult = select(rowIndex, colIndex, num);
         const keyId = `${rowIndex}-${colIndex}`;
 
-        if (selectResult === false) {
+        if (selectResult === true) {
+          console.log("Correct input at:", keyId);
+          setNumCorrect((prev) => prev + 1);
+        } else {
+          setNumWrong((prev) => prev + 1);
           // Mark cell invalid and remove the mark after the animation
           console.log("Set invalid cell:", keyId);
           setInvalidCells((prev) => ({ ...prev, [keyId]: true }));
@@ -64,15 +70,33 @@ function App() {
   };
 
   const handleReset = () => {
+    setNumCorrect(0);
+    setNumWrong(0);
+
+    const numColsNeeded = divisorSelect + dividentSelect;
+    const numRowsNeeded = 2 + 2 * dividentSelect;
+    console.log(
+      "Setting grid dimensions with divident:",
+      numRowsNeeded,
+      numColsNeeded
+    );
+    let newGrid = createGrid(numRowsNeeded, numColsNeeded);
+
     let divisor = 8;
     const divisorArray = digitsFromInt(divisor);
     let divident = 120;
     const dividendArray = digitsFromInt(divident);
-    addNumbersToGrid(divisorArray.concat(dividendArray), 1, 0);
+    newGrid = addNumbersToGrid(
+      newGrid,
+      divisorArray.concat(dividendArray),
+      1,
+      0
+    );
+    setGrid(newGrid);
     reset(divisor, divident);
   };
 
-  const addNumbersToGrid = (numberArray, row, col) => {
+  const addNumbersToGrid = (grid, numberArray, row, col) => {
     console.log("Adding numbers to grid at:", row, col, numberArray);
     const newGrid = grid.map((r) => [...r]);
     for (let i = 0; i < numberArray.length; i++) {
@@ -80,7 +104,7 @@ function App() {
         newGrid[row][col + i] = numberArray[i];
       }
     }
-    setGrid(newGrid);
+    return newGrid;
   };
 
   return (
@@ -124,14 +148,14 @@ function App() {
               // keep rangeSelect within the new range by defaulting it to the base
               setDividentSelect(v);
 
-              const numRowsNeeded = 2 + 2 * (v + 1);
-              const numColsNeeded = v + v + 1;
-              console.log(
-                "Setting grid dimensions for topSelect:",
-                numRowsNeeded,
-                numColsNeeded
-              );
-              handleCreateGrid(numRowsNeeded, numColsNeeded);
+              // const numRowsNeeded = 2 + 2 * (v + 1);
+              // const numColsNeeded = v + v + 1;
+              // console.log(
+              //   "Setting grid dimensions for topSelect:",
+              //   numRowsNeeded,
+              //   numColsNeeded
+              // );
+              // createGrid(numRowsNeeded, numColsNeeded);
             }}
             style={{
               padding: "8px 10px",
@@ -149,14 +173,14 @@ function App() {
             onChange={(e) => {
               const k = Number(e.target.value);
               setDividentSelect(k);
-              const numRowsNeeded = 2 + 2 * k;
-              const numColsNeeded = divisorSelect + k;
-              console.log(
-                "Setting grid dimensions with divident:",
-                numRowsNeeded,
-                numColsNeeded
-              );
-              handleCreateGrid(numRowsNeeded, numColsNeeded);
+              // const numRowsNeeded = 2 + 2 * k;
+              // const numColsNeeded = divisorSelect + k;
+              // console.log(
+              //   "Setting grid dimensions with divident:",
+              //   numRowsNeeded,
+              //   numColsNeeded
+              // );
+              // createGrid(numRowsNeeded, numColsNeeded);
             }}
             style={{
               padding: "8px 10px",
@@ -211,7 +235,7 @@ function App() {
           </div>
         </div>
 
-        <div className="text-field-container">
+        {/* <div className="text-field-container">
           <label htmlFor="textField">Text Field:</label>
           <input
             id="textField"
@@ -220,6 +244,39 @@ function App() {
             value={textField}
             onChange={(e) => setTextField(e.target.value)}
             placeholder="Enter text here..."
+          />
+        </div> */}
+
+        {/* Read-only fields at the bottom (green + red) */}
+        <div
+          className="text-field-container"
+          style={{
+            marginTop: 12,
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <label htmlFor="readOnlyField">Oikein:</label>
+          <input
+            id="readOnlyField"
+            type="text"
+            className="text-field"
+            value={numCorrect.toString()}
+            readOnly
+            placeholder="(read only)"
+            style={{ minWidth: 20 }}
+          />
+          <label htmlFor="readOnlyField">Väärin:</label>
+          <input
+            id="readOnlyFieldRed"
+            type="text"
+            className="text-field"
+            value={numWrong}
+            readOnly
+            placeholder="(error)"
+            style={{ minWidth: 20 }}
           />
         </div>
       </div>

@@ -117,6 +117,33 @@ h1 {
   color: #bbb;
 }
 
+/* Read-only text-field appearance (green) */
+input.text-field[readonly],
+#readOnlyField {
+  background: #eafaf0;
+  border-color: #72d14b;
+  color: #1b5e20;
+  cursor: default;
+}
+
+input.text-field[readonly]::placeholder,
+#readOnlyField::placeholder {
+  color: #8fcf94;
+}
+
+/* Red read-only field */
+#readOnlyFieldRed,
+input.text-field[readonly].red {
+  background: #fff0f0;
+  border-color: #e04b4b;
+  color: #7b0000;
+  cursor: default;
+}
+
+#readOnlyFieldRed::placeholder {
+  color: #f1a1a1;
+}
+
 .grid {
   display: grid;
   gap: 2px;
