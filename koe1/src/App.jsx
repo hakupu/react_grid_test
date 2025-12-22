@@ -64,13 +64,15 @@ function App() {
         } else if (selectResult === null) {
           console.log("Division problem completed!");
           // Optionally handle completion (e.g., show a message)
-          alert(
-            "Jakokulma ratkaistu! Sait " +
-              numCorrect +
-              " oikein ja " +
-              numWrong +
-              " väärin."
-          );
+          setTimeout(() => {
+            alert(
+              "Jakokulma ratkaistu! Sait " +
+                numCorrect +
+                " oikein ja " +
+                numWrong +
+                " väärin."
+            );
+          }, 100);
         }
       }
     }
