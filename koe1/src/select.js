@@ -49,6 +49,7 @@ export function reset(divisor, divident) {
   problem = new DivisionProblem(divisor, dividendArray);
   state = new DivisionState();
   rowState = null;
+  leftoverNumbers = [];
   console.log("Division state reset: ", problem, " ", state, " ", rowState);
 }
 
@@ -70,10 +71,14 @@ export function select(row, column, num) {
    */
   if (!rowState.droppedNumsFilled.every((filled) => filled)) {
     console.log("Current dropped numbers to fill in: ", rowState.droppedNums);
-    const isOnDroppedRow = row === 3 * state.step;
+    const isOnDroppedRow = row === 1 + 2 * state.step;
     if (!isOnDroppedRow) {
       console.log(
-        "Not on the current dropped numbers row " + 3 * state.step + "."
+        "Not on the current dropped numbers row " +
+          (3 + 2 * state.step) +
+          "." +
+          "Step: " +
+          state.step
       );
       return false;
     }
@@ -228,10 +233,11 @@ export function select(row, column, num) {
   );
   const allFilled = rowState.differenceCellsFilled.every((filled) => filled);
   if (allFilled) {
-    console.log(
-      "All cells in the current difference row filled correctly. Advancing step."
-    );
     state.step += 1;
+    console.log(
+      "All cells in the current difference row filled correctly. ADVANCING step to " +
+        state.step
+    );
     state.dividendIdx += rowState.numNums;
     leftoverNumbers = rowState.numbers;
     rowState = null; // Reset for next step

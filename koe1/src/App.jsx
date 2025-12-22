@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 import { select, reset, digitsFromInt } from "./select";
+import randomIntWithDigits from "./randomInt";
 
 function App() {
   const [divisorSelect, setDivisorSelect] = useState(1);
@@ -82,9 +83,12 @@ function App() {
     );
     let newGrid = createGrid(numRowsNeeded, numColsNeeded);
 
-    let divisor = 8;
+    let divisor = 0;
+    while (divisor < 2) {
+      divisor = randomIntWithDigits(divisorSelect);
+    }
     const divisorArray = digitsFromInt(divisor);
-    let divident = 120;
+    let divident = randomIntWithDigits(dividentSelect);
     const dividendArray = digitsFromInt(divident);
     newGrid = addNumbersToGrid(
       newGrid,
