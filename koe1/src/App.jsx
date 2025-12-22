@@ -48,7 +48,7 @@ function App() {
         if (selectResult === true) {
           console.log("Correct input at:", keyId);
           setNumCorrect((prev) => prev + 1);
-        } else {
+        } else if (selectResult === false) {
           setNumWrong((prev) => prev + 1);
           // Mark cell invalid and remove the mark after the animation
           console.log("Set invalid cell:", keyId);
@@ -61,6 +61,16 @@ function App() {
             });
             newGrid[rowIndex][colIndex] = "";
           }, 900);
+        } else if (selectResult === null) {
+          console.log("Division problem completed!");
+          // Optionally handle completion (e.g., show a message)
+          alert(
+            "Jakokulma ratkaistu! Sait " +
+              numCorrect +
+              " oikein ja " +
+              numWrong +
+              " väärin."
+          );
         }
       }
     }
@@ -85,10 +95,10 @@ function App() {
 
     let divisor = 0;
     while (divisor < 2) {
-      divisor = randomIntWithDigits(divisorSelect);
+      divisor = 5; //randomIntWithDigits(divisorSelect);
     }
     const divisorArray = digitsFromInt(divisor);
-    let divident = randomIntWithDigits(dividentSelect);
+    let divident = 53; //randomIntWithDigits(dividentSelect);
     const dividendArray = digitsFromInt(divident);
     newGrid = addNumbersToGrid(
       newGrid,

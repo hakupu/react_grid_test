@@ -239,8 +239,16 @@ export function select(row, column, num) {
         state.step
     );
     state.dividendIdx += rowState.numNums;
-    leftoverNumbers = rowState.numbers;
+    leftoverNumbers = rowState.numbers.some((v) => v > 0)
+      ? rowState.numbers
+      : [];
     rowState = null; // Reset for next step
+
+    if (state.dividendIdx >= problem.dividendArray.length) {
+      console.log("Division problem completed!");
+      // Problem completed
+      return null;
+    }
   }
 
   console.log("Correct value entered.");
@@ -269,10 +277,16 @@ function getNextChange() {
     );
     i++;
   }
+  const numsMoved = Math.min(
+    i,
+    problem.dividendArray.length - state.dividendIdx
+  );
   const multiplier = Math.floor(dividentPart / problem.divisor);
   const multplierShortArray = digitsFromInt(multiplier);
   const trailingZeros =
-    state.step == 0 ? [] : Array(i - multplierShortArray.length).fill(0);
+    state.step == 0
+      ? []
+      : Array(numsMoved - multplierShortArray.length).fill(0);
   console.log(
     "Multiplier digits: ",
     multplierShortArray,
@@ -286,14 +300,14 @@ function getNextChange() {
   const differenceArray = digitsFromInt(difference);
 
   console.log(
-    `Next change: i=${i}, dividentPart=${dividentPart}, multiplier=${multiplier}, multiResult=${multiResult}, difference=${difference}`
+    `Next change: numsMoved=${numsMoved}, dividentPart=${dividentPart}, multiplier=${multiplier}, multiResult=${multiResult}, difference=${difference}`
   );
 
   const droppedToUse = state.step == 0 ? [] : droppedNums;
   return new RowState(
     droppedToUse,
     multiplierArray,
-    i,
+    numsMoved,
     multiResultArray,
     differenceArray
   );
