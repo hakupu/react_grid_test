@@ -3,12 +3,12 @@ import "./App.css";
 import { select, reset, digitsFromInt } from "./select";
 
 function App() {
-  const [topSelect, setTopSelect] = useState(1);
-  const [rangeSelect, setRangeSelect] = useState(2);
+  const [divisorSelect, setDivisorSelect] = useState(1);
+  const [dividentSelect, setDividentSelect] = useState(2);
   const [grid, setGrid] = useState(() =>
-    Array(2 + 2 * rangeSelect)
+    Array(2 + 2 * dividentSelect)
       .fill(null)
-      .map(() => Array(topSelect + rangeSelect).fill(""))
+      .map(() => Array(divisorSelect + dividentSelect).fill(""))
   );
   const [textField, setTextField] = useState("");
   const [invalidCells, setInvalidCells] = useState({});
@@ -117,12 +117,12 @@ function App() {
           </label>
           <select
             id="topSelect"
-            value={topSelect}
+            value={divisorSelect}
             onChange={(e) => {
               const v = Number(e.target.value);
               setTopSelect(v);
               // keep rangeSelect within the new range by defaulting it to the base
-              setRangeSelect(v);
+              setDividentSelect(v);
 
               const numRowsNeeded = 2 + 2 * (v + 1);
               const numColsNeeded = v + v + 1;
@@ -145,12 +145,12 @@ function App() {
           {/* Second dropdown: values from topSelect to topSelect+2 */}
           <select
             id="rangeSelect"
-            value={rangeSelect}
+            value={dividentSelect}
             onChange={(e) => {
               const k = Number(e.target.value);
-              setRangeSelect(k);
+              setDividentSelect(k);
               const numRowsNeeded = 2 + 2 * k;
-              const numColsNeeded = topSelect + k;
+              const numColsNeeded = divisorSelect + k;
               console.log(
                 "Setting grid dimensions with divident:",
                 numRowsNeeded,
@@ -165,7 +165,7 @@ function App() {
             }}
           >
             {[1, 2, 3].map((offset) => {
-              const value = topSelect + offset;
+              const value = divisorSelect + offset;
               return (
                 <option key={value} value={value}>
                   {value}
@@ -190,9 +190,11 @@ function App() {
                     key={`${rowIndex}-${colIndex}`}
                     type="text"
                     className={`grid-cell ${
-                      rowIndex === 0 && colIndex >= topSelect ? "first-row" : ""
+                      rowIndex === 0 && colIndex >= divisorSelect
+                        ? "first-row"
+                        : ""
                     }${
-                      rowIndex === 1 && colIndex == topSelect
+                      rowIndex === 1 && colIndex == divisorSelect
                         ? "second-row-second-col"
                         : ""
                     } ${invalidCells[keyId] ? "flash-red" : ""}`}
