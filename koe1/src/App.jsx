@@ -95,10 +95,10 @@ function App() {
 
     let divisor = 0;
     while (divisor < 2) {
-      divisor = 5; //randomIntWithDigits(divisorSelect);
+      divisor = randomIntWithDigits(divisorSelect);
     }
     const divisorArray = digitsFromInt(divisor);
-    let divident = 53; //randomIntWithDigits(dividentSelect);
+    let divident = randomIntWithDigits(dividentSelect);
     const dividendArray = digitsFromInt(divident);
     newGrid = addNumbersToGrid(
       newGrid,
@@ -132,12 +132,7 @@ function App() {
             gap: "12px",
           }}
         >
-          <h1 style={{ margin: 0 }}>Grid Number App</h1>
-          <div>
-            <button onClick={handleReset} className="create-button">
-              Reset Division State
-            </button>
-          </div>
+          <h1 style={{ margin: 0 }}>Jakokulmapeli</h1>
         </div>
 
         {/* Dropdown row placed on its own line below the buttons/inputs */}
@@ -147,11 +142,11 @@ function App() {
             marginBottom: 12,
             display: "flex",
             alignItems: "center",
-            gap: 8,
+            gap: 16,
           }}
         >
           <label htmlFor="topSelect" style={{ fontWeight: 600, color: "#555" }}>
-            Choose:
+            Numeroita jakajassa:
           </label>
           <select
             id="topSelect"
@@ -181,6 +176,9 @@ function App() {
             <option value={2}>2</option>
           </select>
           {/* Second dropdown: values from topSelect to topSelect+2 */}
+          <label htmlFor="topSelect" style={{ fontWeight: 600, color: "#555" }}>
+            jaettavassa:
+          </label>
           <select
             id="rangeSelect"
             value={dividentSelect}
@@ -211,6 +209,16 @@ function App() {
               );
             })}
           </select>
+          <div
+            style={{
+              minWidth: "10px",
+            }}
+          ></div>
+          <div>
+            <button onClick={handleReset} className="create-button">
+              Aloita
+            </button>
+          </div>
         </div>
 
         <div className="grid-container">
