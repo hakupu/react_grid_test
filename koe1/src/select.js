@@ -14,7 +14,7 @@ export class DivisionState {
 }
 
 export class RowState {
-  constructor(droppedNums, multiplier, numNums, multiResult, numbers) {
+  constructor(droppedNums, multiplier, numNums, multiResult, diffNums) {
     this.droppedNums = droppedNums;
     this.droppedNumsFilled = droppedNums.map(() => false);
     this.multiplier = multiplier;
@@ -22,8 +22,8 @@ export class RowState {
     this.numNums = numNums;
     this.multiResult = multiResult;
     this.multiResultFilled = multiResult.map(() => false);
-    this.numbers = numbers;
-    this.differenceCellsFilled = numbers.map(() => false);
+    this.diffNums = diffNums;
+    this.differenceCellsFilled = diffNums.map(() => false);
   }
 
   multiplierSkip() {
@@ -35,7 +35,7 @@ export class RowState {
   }
 
   differenceSkip() {
-    return this.numNums - this.numbers.length;
+    return this.numNums - this.diffNums.length;
   }
 }
 
@@ -219,7 +219,7 @@ export function select(row, column, num) {
     return false;
   }
 
-  const expectedValue = rowState.numbers[column - diffStartIdx];
+  const expectedValue = rowState.diffNums[column - diffStartIdx];
   console.log(`Expected value at (${row}, ${column}) is ${expectedValue}`);
   if (num !== expectedValue) {
     console.log("Incorrect value entered.");
@@ -239,8 +239,8 @@ export function select(row, column, num) {
         state.step
     );
     state.dividendIdx += rowState.numNums;
-    leftoverNumbers = rowState.numbers.some((v) => v > 0)
-      ? rowState.numbers
+    leftoverNumbers = rowState.diffNums.some((v) => v > 0)
+      ? rowState.diffNums
       : [];
     rowState = null; // Reset for next step
 

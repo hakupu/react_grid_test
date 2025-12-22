@@ -72,7 +72,7 @@ function App() {
                 numWrong +
                 " väärin."
             );
-          }, 100);
+          }, 500);
         }
       }
     }
