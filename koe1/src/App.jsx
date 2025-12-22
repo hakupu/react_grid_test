@@ -147,15 +147,18 @@ function App() {
             gap: 16,
           }}
         >
-          <label htmlFor="topSelect" style={{ fontWeight: 600, color: "#555" }}>
+          <label
+            htmlFor="divisorSelect"
+            style={{ fontWeight: 600, color: "#555" }}
+          >
             Numeroita jakajassa:
           </label>
           <select
-            id="topSelect"
+            id="divisorSelect"
             value={divisorSelect}
             onChange={(e) => {
               const v = Number(e.target.value);
-              setTopSelect(v);
+              setDivisorSelect(v);
               // keep rangeSelect within the new range by defaulting it to the base
               setDividentSelect(v);
 
@@ -177,12 +180,14 @@ function App() {
             <option value={1}>1</option>
             <option value={2}>2</option>
           </select>
-          {/* Second dropdown: values from topSelect to topSelect+2 */}
-          <label htmlFor="topSelect" style={{ fontWeight: 600, color: "#555" }}>
+          <label
+            htmlFor="dividentSelect"
+            style={{ fontWeight: 600, color: "#555" }}
+          >
             jaettavassa:
           </label>
           <select
-            id="rangeSelect"
+            id="dividentSelect"
             value={dividentSelect}
             onChange={(e) => {
               const k = Number(e.target.value);
