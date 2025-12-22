@@ -295,7 +295,7 @@ function App() {
             value={numCorrect.toString()}
             readOnly
             placeholder="(read only)"
-            style={{ minWidth: 20 }}
+            style={{ minWidth: "20px", maxWidth: "100px" }}
           />
           <label htmlFor="readOnlyField">Väärin:</label>
           <input
@@ -305,7 +305,7 @@ function App() {
             value={numWrong}
             readOnly
             placeholder="(error)"
-            style={{ minWidth: 20 }}
+            style={{ minWidth: "20px", maxWidth: "100px" }}
           />
         </div>
       </div>
